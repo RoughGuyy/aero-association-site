@@ -198,7 +198,7 @@ function splitSections(body) {
 }
 function renderGuide(article) {
   const data = splitSections(article.body);
-  const directionKeys = ['fixed-wing', 'fpv', 'helicopter'];
+  const directionKeys = ['fixed-wing', 'fpv', 'helicopter', 'drone-soccer'];
   const start = data.sections.find(item => item.key === 'start');
   const introduction = data.sections.find(item => item.key === 'aircraft');
   const supporting = data.sections.filter(item => ![...directionKeys, 'start', 'aircraft'].includes(item.key));

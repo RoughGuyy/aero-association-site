@@ -204,7 +204,7 @@ figure { margin: 0; }
 .guide-page .join-panel { padding-block: 16px 0; }
 .guide-routes { margin-top: 40px; }
 .guide-routes > h2 { font-size: 34px; letter-spacing: -.03em; margin: 0 0 18px; }
-.guide-options { margin: 28px 0 42px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
+.guide-options { margin: 28px 0 42px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px; }
 .guide-option { min-width: 0; }
 .guide-option h3 { font-size: 26px; margin: 0 0 22px; letter-spacing: -.025em; }
 .guide-option p { margin: 0; }
@@ -302,7 +302,7 @@ figure { margin: 0; }
   .route-sidebar h2 { margin-bottom: 12px; }
   .route-sidebar details { margin-top: 12px; padding-top: 12px; }
   .reading-main { max-width: none; }
-  .guide-options { gap: 20px; }
+  .guide-options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
   .join-panel { grid-template-columns: minmax(0, 1fr) 185px; gap: 32px; }
 }
 @media (max-width: 640px) {

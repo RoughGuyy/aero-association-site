@@ -541,14 +541,14 @@ test('activity image metadata is escaped and the participation guide has no thum
   assert.ok(html.includes('&lt;img onerror=bad&gt;'));
 });
 
-test('newcomers see three complete aircraft routes, with shared skills afterwards', () => {
+test('newcomers see four complete aircraft routes, with shared skills afterwards', () => {
   const body = articleBody('01_新人指南/新人指南.md');
   const html = site.renderGuide({ body, summary: '' });
-  assert.equal((html.match(/class="guide-option"/g) || []).length, 3);
-  for (const title of ['固定翼入门', '穿越机入门', '直升机入门']) assert.ok(html.includes(`>${title}</a></h3>`));
+  assert.equal((html.match(/class="guide-option"/g) || []).length, 4);
+  for (const title of ['固定翼入门', '穿越机入门', '直升机入门', '无人机足球入门']) assert.ok(html.includes(`>${title}</a></h3>`));
   assert.ok(html.indexOf('固定翼入门') < html.indexOf('>设计与制作</a></h2>'));
   assert.ok(html.includes('焊台与热风枪'));
-  assert.equal((html.match(/src="\/assets\/guide-/g) || []).length, 3);
+  assert.equal((html.match(/src="\/assets\/guide-/g) || []).length, 4);
   assert.ok(html.includes('难度较高'));
   assert.ok(!html.includes('route=design'));
 });
@@ -627,10 +627,10 @@ test('school outreach photos are not presented as the Shiwai Bairen visit', () =
   for (const item of ['3D 打印', '焊接', '调参', '/assets/science-camp-2026-micro-quad.jpg']) assert.ok(camp.includes(item), item);
   assert.ok(!camp.includes('20 多架'));
 });
-test('editing guide headings preserves its three aircraft cards and their order', () => {
+test('editing guide headings preserves its four aircraft cards and their order', () => {
   const body = articleBody('01_新人指南/新人指南.md').replace('[固定翼入门]', '[从固定翼开始]').replace(/^## .+ \{#start\}$/m, '## 来之前看看 {#start}');
   const html = site.renderGuide({ body, title: '来协会玩', summary: '' });
-  assert.equal((html.match(/class="guide-option"/g) || []).length, 3);
+  assert.equal((html.match(/class="guide-option"/g) || []).length, 4);
   assert.ok(html.includes('<h1>来协会玩</h1>'));
   assert.ok(html.includes('>从固定翼开始</a></h3>'));
   assert.ok(html.includes('<h2>来之前看看</h2>'));

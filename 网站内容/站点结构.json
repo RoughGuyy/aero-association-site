@@ -145,6 +145,37 @@
             "battery-charging",
             "simulator-goals"
           ]
+        },
+        {
+          "article": "drone-soccer-path",
+          "title": "无人机足球入门",
+          "route": "drone-soccer",
+          "match": {
+            "terms": [
+              "无人机足球",
+              "球机"
+            ],
+            "intents": [
+              "入门",
+              "新手",
+              "零基础",
+              "初学",
+              "怎么学",
+              "如何学",
+              "想学",
+              "想玩",
+              "从哪",
+              "开始"
+            ],
+            "exclude": [
+              "对频",
+              "充电",
+              "焊接"
+            ]
+          },
+          "references": [
+            "battery-charging"
+          ]
         }
       ]
     },
