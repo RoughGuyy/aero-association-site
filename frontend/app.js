@@ -184,7 +184,11 @@ function renderProjectRecords(items) {
 }
 
 function renderActivities(content, guide = { title: '参与指南', body: '' }) {
-  return `<div class="container page">${breadcrumbs([{ label: PAGES.activities.title }])}${pageHeader(PAGES.activities.title)}<nav class="activity-sections" aria-label="活动与实践页内导航"><a href="#participation-guide">参与指南</a><a href="#activity-records">活动记录</a></nav><section class="participation-guide markdown-body" id="participation-guide"><h2>${escapeHtml(guide.title)}</h2>${renderMarkdown(stripTitle(guide.body))}</section><section class="stream activity-records" id="activity-records"><h2>活动记录</h2>${renderStream('news', content.news)}</section></div>`;
+  const sidebar = sectionSidebar(PAGES.activities.title, [
+    { id: 'participation-guide', text: guide.title },
+    { id: 'activity-records', text: '活动记录' }
+  ]);
+  return readingLayout(sidebar, `${breadcrumbs([{ label: PAGES.activities.title }])}${pageHeader(PAGES.activities.title)}<section class="participation-guide markdown-body" id="participation-guide"><h2>${escapeHtml(guide.title)}</h2>${renderMarkdown(stripTitle(guide.body))}</section><section class="stream activity-records" id="activity-records"><h2>活动记录</h2>${renderStream('news', content.news)}</section>`);
 }
 function stripTitle(body) { return String(body || '').replace(/^\s*#\s+[^\n]+\n*/, ''); }
 function splitSections(body) {
@@ -211,24 +215,29 @@ function renderResources(article) {
   const references = HANDBOOKS.map(group => `<section class="resource-group" id="${escapeAttr(group.anchor)}"><h3>${escapeHtml(group.title)}</h3><ul>${group.pending ? `<li class="resource-pending"><span class="resource-entry-title">${escapeHtml(group.pending)}</span></li>` : ''}${group.articles.map(id => allArticles.find(item => item.id === id)).filter(Boolean).map(item => `<li><a class="resource-entry" href="${escapeAttr(articleHref(item.id))}"><span class="resource-entry-title">${escapeHtml(item.title)}</span>${['3d-printing', 'flight-training', 'aerobatics-training', 'fai-model-classification'].includes(item.id) && item.summary ? `<span class="resource-entry-summary">${escapeHtml(item.summary)}</span>` : ''}</a></li>`).join('')}</ul></section>`).join('');
   return `<div class="container page resource-page">${breadcrumbs([{ label: PAGES.resources.title }])}${pageHeader(article.title || PAGES.resources.title, article.summary)}<section class="resource-reference" aria-labelledby="reference-title"><div class="resource-section-head"><h2 id="reference-title">按需查阅</h2><p>制作、调试与训练时，找到需要的资料。</p></div><div class="resource-grid">${references}</div></section></div>`;
 }
-function renderToc(body, inline = false) {
-  const headings = extractHeadings(body);
-  if (headings.length < 3) return '';
-  const links = headings.map(h => `<a class="level-${h.level}" href="#${escapeAttr(h.id)}">${escapeHtml(h.text)}</a>`).join('');
-  return inline ? `<details class="article-toc"><summary>${escapeHtml(wording('阅读', '本页目录'))}</summary><nav>${links}</nav></details>` : `<aside class="toc" aria-label="本页目录"><strong>${escapeHtml(wording('阅读', '本页目录'))}</strong>${links}</aside>`;
+function sectionLinks(headings) {
+  return headings.map(h => `<a class="chapter level-${h.level || 2}" href="#${escapeAttr(encodeURIComponent(h.id))}">${escapeHtml(h.text)}</a>`).join('');
+}
+function sectionSidebar(title, headings) {
+  if (!headings.length) return '';
+  return `<aside class="route-sidebar" aria-label="${escapeAttr(title)}目录"><h2>${escapeHtml(title)}</h2><nav>${sectionLinks(headings)}</nav></aside>`;
+}
+function readingLayout(sidebar, content, extraClass = '') {
+  return `<div class="reading-layout${sidebar ? '' : ' reading-single'}${extraClass}">${sidebar}<div class="reading-main">${content}</div></div>`;
 }
 function renderPortal(article, page, content = currentContent) {
   const body = stripTitle(article.body);
   const isMainPage = PAGES[page]?.article === article.id;
   const crumbs = isMainPage ? [{ label: PAGES[page].title }] : [{ label: PAGES[page]?.title || PAGES.resources.title, href: pageHref(page) }, { label: article.title }];
   const records = isMainPage && page === 'projects' ? renderProjectRecords(content?.projects || []) : '';
-  const hasSideToc = page === 'projects';
-  return `<div class="container page">${isMainPage ? '' : breadcrumbs(crumbs)}${pageHeader(article.title, article.summary)}<div class="${hasSideToc ? 'portal-layout' : 'portal-reading'}"><div>${hasSideToc ? '' : renderToc(body, true)}<article class="markdown-body${isMainPage && page === 'projects' ? ' competition-copy' : ''}">${renderMarkdown(body)}</article>${renderMedia(article.media || [])}</div>${hasSideToc ? renderToc(body) : ''}</div>${records}</div>`;
+  const headings = extractHeadings(body);
+  if (records) headings.push({ id: 'project-records', text: wording('列表', '项目记录') });
+  return readingLayout(sectionSidebar(article.title, headings), `${isMainPage ? '' : breadcrumbs(crumbs)}${pageHeader(article.title, article.summary)}<article class="markdown-body${isMainPage && page === 'projects' ? ' competition-copy' : ''}">${renderMarkdown(body)}</article>${renderMedia(article.media || [])}${records}`);
 }
-function renderSidebar(context, id) {
+function renderSidebar(context, id, headings = []) {
   if ((!context.isRoute && !context.isCourse) || context.articles.length < 2 || !context.articles.includes(id)) return '';
   const link = articleId => `<a class="chapter" href="${articleHref(articleId, context.key)}"${id === articleId ? ' aria-current="page"' : ''}>${escapeHtml(articleTitle(articleId, true))}</a>`;
-  return `<aside class="route-sidebar" aria-label="${escapeAttr(context.title)}目录"><h2>${escapeHtml(context.title)}</h2><nav>${context.articles.map(link).join('')}</nav></aside>`;
+  return `<aside class="route-sidebar" aria-label="${escapeAttr(context.title)}目录"><h2>${escapeHtml(context.title)}</h2><nav>${context.articles.map(articleId => link(articleId) + (articleId === id ? sectionLinks(headings) : '')).join('')}</nav></aside>`;
 }
 function isContinuousRoute(context, id) {
   return context?.key === 'fixed-wing' && context.articles.includes(id);
@@ -245,9 +254,9 @@ function renderContinuousRoute(articles, context) {
 }
 let stopRouteTracking = () => {};
 function trackRouteSections() {
-  const sections = [...document.querySelectorAll('.route-section')];
+  const links = [...document.querySelectorAll('.route-sidebar .chapter[href^="#"]')];
+  const sections = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1)))).filter(Boolean);
   if (!sections.length) return;
-  const links = [...document.querySelectorAll('.continuous-route .chapter')];
   let frame = 0;
   const update = () => {
     frame = 0;
@@ -257,7 +266,7 @@ function trackRouteSections() {
       if (section.getBoundingClientRect().top <= offset) active = section;
     }
     for (const link of links) {
-      if (link.hash === '#' + active.id) link.setAttribute('aria-current', 'location');
+      if (decodeURIComponent(link.hash.slice(1)) === active.id) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     }
   };
@@ -277,12 +286,13 @@ function renderReader(article, context, state) {
   const returnId = context.articles.includes(state.returnId) ? state.returnId : context.articles[0];
   const siblings = chapterNeighbours(article.id, context);
   const adjacent = (id, rel) => `<a rel="${rel}" href="${escapeAttr(articleHref(id, context.key))}"><small>${context.isCourse ? (rel === 'prev' ? '上一部分' : '下一部分') : escapeHtml(wording('阅读', rel === 'prev' ? '上一篇' : '下一篇'))}</small>${escapeHtml(articleTitle(id, true))}</a>`;
-  const sidebar = renderSidebar(context, article.id);
+  const headings = extractHeadings(body);
+  const sidebar = renderSidebar(context, article.id, headings) || sectionSidebar(article.title, headings);
   const subject = isReference ? getArticleContext(article.id) : context;
   const isAircraftRoute = subject?.isRoute && subject.key !== 'design';
   const crumbs = [{ label: isAircraftRoute ? PAGES.guide.title : PAGES.resources.title, href: pageHref(isAircraftRoute ? 'guide' : 'resources') }, { label: subject?.title || article.title }];
   const chapters = (context.isRoute || context.isCourse) && !isReference && (siblings.previous || siblings.next) ? `<nav class="chapter-footer" aria-label="章节导航">${siblings.previous ? adjacent(siblings.previous, 'prev') : ''}${siblings.next ? adjacent(siblings.next, 'next') : ''}</nav>` : '';
-  return `<div class="reading-layout${sidebar ? '' : ' reading-single'}">${sidebar}<div class="reading-main">${breadcrumbs(crumbs)}${isReference ? `<div class="return-route"><a href="${escapeAttr(articleHref(returnId, context.key))}">← ${escapeHtml(wording('阅读', '返回'))}${escapeHtml(articleTitle(returnId, true))}</a></div>` : ''}${pageHeader(article.title, article.summary)}${renderToc(body, true)}<article class="markdown-body">${renderMarkdown(body)}</article>${renderMedia(article.media || [])}${chapters}</div></div>`;
+  return readingLayout(sidebar, `${breadcrumbs(crumbs)}${isReference ? `<div class="return-route"><a href="${escapeAttr(articleHref(returnId, context.key))}">← ${escapeHtml(wording('阅读', '返回'))}${escapeHtml(articleTitle(returnId, true))}</a></div>` : ''}${pageHeader(article.title, article.summary)}<article class="markdown-body">${renderMarkdown(body)}</article>${renderMedia(article.media || [])}${chapters}`);
 }
 function aircraftLabels(item) {
   return [item.category, item.service_status, item.ownership].filter(Boolean).map(escapeHtml).join(' · ');
@@ -307,7 +317,7 @@ function renderAircraftDetail(item) {
   const body = sections.intro + sections.sections.filter(section => section.body.trim()).map(section => `\n\n## ${section.title}\n${section.body}`).join('');
   const cover = safeUrl(item.cover, true);
   const gallery = [...new Set(item.gallery || [])].filter(src => src !== item.cover).map((src, index) => ({ src, caption: `${item.title} · 照片 ${index + 1}` }));
-  return `<div class="container page aircraft-detail">${breadcrumbs([{ label: PAGES.aircraft.title, href: back }, { label: item.title }])}${pageHeader(item.title, item.summary)}${item.status === 'draft' ? '<p class="aircraft-draft">本地草稿预览</p>' : ''}${cover ? `<img class="page-cover aircraft-cover" src="${escapeAttr(cover)}" alt="${escapeAttr(item.cover_alt || item.title)}">` : ''}${fields.length ? `<dl class="notice-facts">${fields.map(([key, label]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(item[key])}</dd></div>`).join('')}</dl>` : ''}${item.members?.length ? `<p>参与同学：${item.members.map(escapeHtml).join('、')}</p>` : ''}<div class="portal-reading">${renderToc(body, true)}<article class="markdown-body">${renderMarkdown(body)}</article>${gallery.length ? `<h2>相册</h2>${renderMedia(gallery)}` : ''}${renderSource(item)}<nav class="content-footer" aria-label="返回列表"><a href="${escapeAttr(back)}">← 返回机型目录</a></nav></div></div>`;
+  return readingLayout(sectionSidebar(item.title, extractHeadings(body)), `${breadcrumbs([{ label: PAGES.aircraft.title, href: back }, { label: item.title }])}${pageHeader(item.title, item.summary)}${item.status === 'draft' ? '<p class="aircraft-draft">本地草稿预览</p>' : ''}${cover ? `<img class="page-cover aircraft-cover" src="${escapeAttr(cover)}" alt="${escapeAttr(item.cover_alt || item.title)}">` : ''}${fields.length ? `<dl class="notice-facts">${fields.map(([key, label]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(item[key])}</dd></div>`).join('')}</dl>` : ''}${item.members?.length ? `<p>参与同学：${item.members.map(escapeHtml).join('、')}</p>` : ''}<article class="markdown-body">${renderMarkdown(body)}</article>${gallery.length ? `<h2>相册</h2>${renderMedia(gallery)}` : ''}${renderSource(item)}<nav class="content-footer" aria-label="返回列表"><a href="${escapeAttr(back)}">← 返回机型目录</a></nav>`, ' aircraft-detail');
 }
 function renderContent(item) {
   if (item.kind === 'aircraft') return renderAircraftDetail(item);
@@ -321,7 +331,8 @@ function renderContent(item) {
   const registration = safeUrl(item.registration_url);
   const media = (item.gallery || []).map(src => ({ src, caption: item.title }));
   const backHref = pageHref(page) + (item.kind === 'projects' ? '#project-records' : '');
-  return `<div class="container page">${breadcrumbs([{ label: PAGES[page].title, href: backHref }, { label: item.title }])}${pageHeader(item.title, item.summary)}${renderRecordMeta(item)}${showCover ? `<img class="page-cover${item.kind === 'news' ? ' news-cover' : ''}" src="${escapeAttr(cover)}" alt="${escapeAttr(item.cover_alt || item.title)}">` : ''}${fields.length ? `<dl class="notice-facts">${fields.map(([key, label]) => `<div><dt>${label}</dt><dd>${escapeHtml(item[key])}</dd></div>`).join('')}</dl>` : ''}<div class="portal-reading">${renderToc(item.body, true)}<article class="markdown-body">${renderMarkdown(stripTitle(item.body))}</article>${registration ? `<div class="actions"><a class="button" href="${escapeAttr(registration)}" target="_blank" rel="noopener noreferrer">前往报名</a></div>` : ''}${renderMedia(media)}${renderSource(item)}<nav class="content-footer" aria-label="返回列表"><a href="${backHref}">← ${escapeHtml(wording('阅读', '返回'))}${escapeHtml(PAGES[page].title)}</a></nav></div></div>`;
+  const body = stripTitle(item.body);
+  return readingLayout(sectionSidebar(item.title, extractHeadings(body)), `${breadcrumbs([{ label: PAGES[page].title, href: backHref }, { label: item.title }])}${pageHeader(item.title, item.summary)}${renderRecordMeta(item)}${showCover ? `<img class="page-cover${item.kind === 'news' ? ' news-cover' : ''}" src="${escapeAttr(cover)}" alt="${escapeAttr(item.cover_alt || item.title)}">` : ''}${fields.length ? `<dl class="notice-facts">${fields.map(([key, label]) => `<div><dt>${label}</dt><dd>${escapeHtml(item[key])}</dd></div>`).join('')}</dl>` : ''}<article class="markdown-body">${renderMarkdown(body)}</article>${registration ? `<div class="actions"><a class="button" href="${escapeAttr(registration)}" target="_blank" rel="noopener noreferrer">前往报名</a></div>` : ''}${renderMedia(media)}${renderSource(item)}<nav class="content-footer" aria-label="返回列表"><a href="${backHref}">← ${escapeHtml(wording('阅读', '返回'))}${escapeHtml(PAGES[page].title)}</a></nav>`);
 }
 
 async function renderView(state) {
@@ -482,12 +493,13 @@ function isImageUrl(src) { return /\.(png|jpe?g|gif|webp|svg)(\?.*)?$/i.test(src
 function slug(text) { return String(text).trim().toLowerCase().replace(/\s+/g, '-'); }
 function extractHeadings(markdown) {
   const counts = {}; let inCode = false; const items = [];
-  for (const line of String(markdown || '').split(/\r?\n/)) {
+  for (const line of String(markdown || '').replace(/<!--[\s\S]*?-->/g, '').split(/\r?\n/)) {
     if (line.trim().startsWith('```')) { inCode = !inCode; continue; }
     if (inCode) continue;
-    const match = /^(#{2,3})\s+(.+)$/.exec(line.trim()); if (!match) continue;
+    const match = /^(#{1,3})\s+(.+)$/.exec(line.trim()); if (!match) continue;
     const text = match[2].replace(/#+$/, '').trim(); const base = slug(text);
     counts[base] = (counts[base] || 0) + 1;
+    if (match[1].length === 1) continue;
     items.push({ level: match[1].length, text, id: counts[base] > 1 ? `${base}-${counts[base]}` : base });
   }
   return items;

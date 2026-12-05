@@ -133,8 +133,6 @@ figure { margin: 0; }
 .record-meta, .stream-item .record-meta { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; color: var(--muted); font-size: 14px; margin: 0 0 14px; }
 .stream-item .record-meta { margin-bottom: 8px; }
 .record-category { color: var(--blue); font-weight: 600; }
-.activity-sections { display: flex; gap: 12px; margin: -8px 0 36px; }
-.activity-sections a { padding: 9px 15px; border: 1px solid var(--line); border-radius: 3px; text-decoration: none; }
 .activity-records { max-width: 880px; }
 .participation-guide { max-width: 880px; margin-top: 56px; padding-top: 34px; border-top: 1px solid var(--line); }
 .participation-guide h2 { font-size: 26px; }
@@ -173,28 +171,17 @@ figure { margin: 0; }
 .page-head p { color: var(--muted); font-size: 17px; }
 .page-cover { width: 100%; max-height: 510px; object-fit: cover; margin-bottom: 30px; border-radius: 4px; }
 .page-cover.news-cover { width: auto; max-height: 600px; object-fit: contain; margin-inline: auto; }
-.portal-layout { display: grid; grid-template-columns: minmax(0, 820px) 220px; gap: 64px; align-items: start; }
-.portal-reading { max-width: 850px; }
-.toc { position: sticky; top: 115px; border-left: 1px solid var(--line); padding-left: 20px; max-height: calc(100vh - 150px); overflow: auto; font-size: 14px; }
-.toc strong { display: block; color: var(--ink); margin-bottom: 10px; }
-.toc a { display: block; color: var(--muted); text-decoration: none; padding: 5px 0; }
-.toc .level-3 { padding-left: 12px; }
-.toc a:hover { color: var(--blue); }
 .reading-layout { display: grid; grid-template-columns: 238px minmax(0, 1fr); gap: 54px; width: min(1280px, calc(100% - 64px)); margin: auto; padding-block: 34px 76px; }
 .reading-layout.reading-single { display: block; max-width: 850px; }
 .route-sidebar { position: sticky; top: 106px; align-self: start; max-height: calc(100vh - 126px); overflow: auto; padding-right: 18px; }
 .route-sidebar h2 { font-size: 21px; margin: 0 0 18px; }
+.route-sidebar .chapter.level-3 { padding-left: 28px; }
 .route-sidebar h3 { font-size: 14px; margin: 24px 0 8px; color: var(--muted); }
 .route-sidebar .chapter { display: block; padding: 10px 12px; margin-bottom: 4px; color: var(--text); font-size: 15px; text-decoration: none; border-left: 3px solid transparent; }
 .route-sidebar .chapter[aria-current="page"] { background: #edf5fa; border-left-color: var(--blue); color: #105c91; font-weight: 600; }
 .reading-main { min-width: 0; max-width: 850px; }
 .reading-main .page-head { margin-bottom: 26px; }
 .reading-main .page-head h1 { font-size: clamp(28px, 3vw, 38px); }
-.article-toc { margin: 0 0 30px; padding: 13px 18px; border: 1px solid var(--line); border-radius: 4px; background: var(--pale); }
-.article-toc summary { color: var(--ink); cursor: pointer; font-size: 15px; }
-.article-toc nav { display: grid; gap: 8px; padding-top: 14px; font-size: 14px; }
-.article-toc a { text-decoration: none; }
-.article-toc .level-3 { padding-left: 20px; }
 .chapter-footer { display: flex; justify-content: space-between; gap: 24px; padding-top: 28px; border-top: 1px solid var(--line); margin-top: 48px; }
 .chapter-footer a { text-decoration: none; max-width: 48%; }
 .chapter-footer a[rel="next"] { text-align: right; margin-left: auto; }
@@ -279,7 +266,6 @@ figure { margin: 0; }
 @media (max-width: 1120px) {
   .header-inner { gap: 16px; }
   .site-nav { gap: 13px; }
-  .portal-layout { grid-template-columns: minmax(0, 1fr) 185px; gap: 38px; }
   .reading-layout { grid-template-columns: 215px minmax(0, 1fr); gap: 32px; }
 }
 @media (max-width: 1080px) {
@@ -292,8 +278,6 @@ figure { margin: 0; }
 }
 @media (max-width: 900px) {
   .hero-fullname { white-space: normal; }
-  .portal-layout { display: block; }
-  .portal-layout > .toc { display: none; }
   .newcomer-layout { grid-template-columns: 1fr; gap: 26px; }
   .split { gap: 30px; }
   .reading-layout { display: block; }
@@ -493,14 +477,14 @@ figure { margin: 0; }
 .stream-item p { font-size: 19px; line-height: 1.8; }
 .record-meta, .stream-item .record-meta, .photo-caption,
 .site-footer, .record-source { font-size: 17px; }
-.route-sidebar .chapter, .toc, .article-toc summary { font-size: 18px; }
+.route-sidebar .chapter { font-size: 18px; }
 .route-sidebar h3 { font-size: 19px; }
 .related-records > h2, .participation-guide h2 { font-size: 34px; }
 .resource-route-link h3, .resource-group h3 { font-size: 26px; }
 .resource-route-link p, .resource-entry-summary, .resource-section-head p,
 .flight-training-group li p, .printing-help p { font-size: 18px; }
 .resource-entry-title { font-size: 22px; }
-.resource-route-action, .breadcrumbs, .article-toc nav, .return-route,
+.resource-route-action, .breadcrumbs, .return-route,
 .join-code figcaption, .media figcaption { font-size: 17px; }
 .record-grid { gap: 24px 44px; }
 .record-grid .stream-item { padding-block: 24px; }
@@ -556,12 +540,13 @@ figure { margin: 0; }
 /* 固定翼各章节连续阅读，保留各自的编辑源文件。 */
 .continuous-route .route-section + .route-section { margin-top: 64px; padding-top: 40px; border-top: 1px solid var(--line); }
 .continuous-route .route-section > .page-head h2 { font-size: 36px; }
-.continuous-route .chapter[aria-current="location"] { background: #edf5fa; border-left-color: var(--blue); color: #105c91; }
+.route-sidebar .chapter[aria-current="location"] { background: #edf5fa; border-left-color: var(--blue); color: #105c91; }
 @media (max-width: 900px) {
-  .continuous-route .route-sidebar { position: sticky; top: 80px; z-index: 3; background: white; padding: 8px 0; }
-  .continuous-route .route-sidebar h2 { display: none; }
-  .continuous-route .route-sidebar nav { display: flex; overflow-x: auto; }
-  .continuous-route .chapter { flex-shrink: 0; }
+  html:has(.reading-layout .route-sidebar) { scroll-padding-top: 160px; }
+  .reading-layout .route-sidebar { position: sticky; top: 80px; z-index: 3; background: white; padding: 8px 0; }
+  .reading-layout .route-sidebar h2 { display: none; }
+  .reading-layout .route-sidebar nav { display: flex; overflow-x: auto; }
+  .reading-layout .chapter { flex-shrink: 0; }
 }
 
 /* 阅读区的层级与配色；封面、导航及搜索沿用原样。 */
@@ -586,8 +571,6 @@ figure { margin: 0; }
 .resource-group ul { padding-left: 20px; }
 .resource-entry-title { color: var(--blue); font-size: 20px; }
 .resource-pending .resource-entry-title { color: var(--muted); }
-.toc a, .article-toc a, .route-sidebar .chapter:not([aria-current]) { color: var(--blue); }
-.toc a:hover, .article-toc a:hover, .route-sidebar .chapter:hover { color: var(--blue); }
 .markdown-body strong, .markdown-body b { color: var(--ink); text-decoration: underline; text-decoration-color: #a5adb5; text-decoration-thickness: 1px; text-underline-offset: .22em; }
 .continuous-route .route-section .markdown-body h2 { font-size: 28px; }
 .continuous-route .route-section .markdown-body h3 { font-size: 23px; }
